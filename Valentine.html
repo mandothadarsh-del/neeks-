@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine Surprise for Ladoo ❤️</title>
+<style>
+body { margin:0; padding:0; height:100vh; display:flex; justify-content:center; align-items:center; background:linear-gradient(135deg,#0f2027,#203a43,#2c5364); font-family:'Segoe UI',sans-serif; overflow:hidden; color:white; }
+.card { background: rgba(0,0,0,0.7); padding:30px; border-radius:20px; width:350px; text-align:center; box-shadow:0 20px 40px rgba(0,0,0,0.6); position:relative; }
+h1 { color:#ff4b5c; margin-bottom:10px; }
+button { padding:10px 20px; border:none; border-radius:20px; cursor:pointer; margin-top:10px; }
+#yes { background:#ff4b5c; color:white; }
+#no { background:#bdc3c7; position:absolute; }
+.option { background:#1abc9c; color:white; width:100%; display:block; text-align:left; padding:10px 15px; border-radius:15px; margin:8px 0; cursor:pointer; }
+.option input { margin-right:10px; }
+#error { color:#f1c40f; display:none; margin-top:10px; }
+.progress-container { background:#333; border-radius:20px; overflow:hidden; margin:15px 0; }
+.progress-bar { height:15px; width:0%; background:#ff4b5c; transition:width 0.05s; }
+#screen2,#screen3,#result { display:none; }
+img { width:200px; border-radius:15px; margin-top:15px; }
+.highlight { color:#1abc9c; font-weight:bold; }
+.heart { position:fixed; bottom:-20px; font-size:20px; animation:floatUp 6s linear infinite; opacity:0.8; pointer-events:none; }
+@keyframes floatUp { 0%{transform:translateY(0) scale(1); opacity:1;} 100%{transform:translateY(-120vh) scale(1.5); opacity:0;} }
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="screen1">
+    <h1>Running Love Scan 💻❤️</h1>
+    <p>Target detected: <span class="highlight">Neekita (Ladoo) 🍬</span></p>
+    <p>Analyzing our connection...</p>
+    <div class="progress-container"><div class="progress-bar" id="bar"></div></div>
+    <p id="loadingText">Starting...</p>
+  </div>
+
+  <div id="screen2">
+    <h1>Memory Challenge 🧠💘</h1>
+    <p id="questionText"></p>
+    <form id="quizForm">
+      <label class="option"><input type="radio" name="answer" value="a"><span id="optA"></span></label>
+      <label class="option"><input type="radio" name="answer" value="b"><span id="optB"></span></label>
+      <label class="option"><input type="radio" name="answer" value="c"><span id="optC"></span></label>
+      <label class="option"><input type="radio" name="answer" value="d"><span id="optD"></span></label>
+    </form>
+    <button id="submit">Submit Answer</button>
+    <div class="error" id="error">Oops… try again 😏</div>
+  </div>
+
+  <div id="screen3">
+    <h1>Match Found ❤️</h1>
+    <p>Compatibility with <span class="highlight">Ladoo</span>: 99.9%</p>
+    <p>Will you be my Valentine, Neekita?</p>
+    <button id="yes">Yes 😍</button>
+    <button id="no">No 😢</button>
+  </div>
+
+  <div id="result">
+    <h1>You chose the right option, Ladoo 😏💘</h1>
+    <img src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" alt="Celebration">
+    <p>Official Valentine status: <span class="highlight">Locked In ❤️🔒</span></p>
+  </div>
+</div>
+
+<script>
+const bar=document.getElementById("bar"), loadingText=document.getElementById("loadingText");
+const screen1=document.getElementById("screen1"), screen2=document.getElementById("screen2");
+const screen3=document.getElementById("screen3"), result=document.getElementById("result");
+const questionText=document.getElementById("questionText");
+const optA=document.getElementById("optA"), optB=document.getElementById("optB");
+const optC=document.getElementById("optC"), optD=document.getElementById("optD");
+const submitBtn=document.getElementById("submit"), errorMsg=document.getElementById("error");
+const yesBtn=document.getElementById("yes"), noBtn=document.getElementById("no");
+
+// MCQs
+const questions=[
+{q:"Where did we first meet? 💭", a:"Mall", b:"Movie", c:"Madras Square", d:"None", correct:"c"},
+{q:"What is my favourite food? 🍽️", a:"Idli", b:"Roti", c:"Rice", d:"Dal Baati", correct:"d"},
+{q:"What is my favourite thing to do? 😏", a:"Irritate Neekita", b:"Be with Neekita", c:"Think about Neekita", d:"All of the above", correct:"d"}
+];
+
+let progress=0, currentQuestion=0;
+
+// Scan function using requestAnimationFrame for smooth update
+function runScan(){
+  progress++;
+  bar.style.width = progress + "%";
+  loadingText.innerText = "Scanning... " + progress + "%";
+  if(progress<100){
+    requestAnimationFrame(runScan);
+  } else {
+    screen1.style.display="none";
+    screen2.style.display="block";
+    loadQuestion();
+  }
+}
+requestAnimationFrame(runScan);
+
+// Load question
+function loadQuestion(){
+  const q=questions[currentQuestion];
+  questionText.innerText=q.q;
+  optA.innerText=q.a; optB.innerText=q.b; optC.innerText=q.c; optD.innerText=q.d;
+  document.querySelectorAll('input[name="answer"]').forEach(r=>r.checked=false);
+  errorMsg.style.display="none";
+}
+
+// Quiz submit
+submitBtn.addEventListener("click",()=>{
+  const sel=document.querySelector('input[name="answer"]:checked');
+  if(!sel){ errorMsg.style.display="block"; return; }
+  if(sel.value===questions[currentQuestion].correct){
+    currentQuestion++;
+    if(currentQuestion<questions.length) loadQuestion();
+    else { screen2.style.display="none"; screen3.style.display="block"; }
+  } else { errorMsg.style.display="block"; }
+});
+
+// NO button runs away
+noBtn.addEventListener("mouseover",()=>{
+  const x=Math.random()*(window.innerWidth-noBtn.offsetWidth);
+  const y=Math.random()*(window.innerHeight-noBtn.offsetHeight);
+  noBtn.style.left=x+"px"; noBtn.style.top=y+"px";
+});
+
+// YES button
+yesBtn.addEventListener("click",()=>{ screen3.style.display="none"; result.style.display="block"; });
+
+// Floating hearts
+function createHeart(){
+  const h=document.createElement("div"); h.className="heart"; h.innerText="❤️";
+  h.style.left=Math.random()*100+"vw";
+  h.style.fontSize=(16+Math.random()*20)+"px";
+  h.style.animationDuration=(4+Math.random()*4)+"s";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),8000);
+}
+setInterval(createHeart,500);
+</script>
+</body>
+</html>
